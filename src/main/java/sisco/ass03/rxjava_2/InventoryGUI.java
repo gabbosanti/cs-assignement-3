@@ -1,7 +1,6 @@
 package sisco.ass03.rxjava_2;
 
 import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -9,31 +8,11 @@ import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
-import java.io.File;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
 public class InventoryGUI extends JFrame {
-
-    // Stati possibili del processo (gestiti con BehaviorSubject)
-    public enum AppState {
-        IDLE, RUNNING, PAUSED, STOPPED
-    }
-
-    // Comandi utente (gestiti con PublishSubject)
-    public enum UserCommand {
-        START_OR_PAUSE, STOP
-    }
-
-    // Modello semplice per un PDF trovato dalla libreria MyLib
-    public record PdfInfo(String name, Path location, int pages) {
-        @Override
-        public String toString() {
-            return name + " (" + pages + " pages)";
-        }
-    }
 
     // Stream reattivi
     private final BehaviorSubject<AppState> stateSubject = BehaviorSubject.createDefault(AppState.IDLE);

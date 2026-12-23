@@ -24,19 +24,19 @@ public class Main {
                     .observeOn(Schedulers.computation())
                     .subscribe(//OBSERVER IMPLICITO
                         cmd -> { //reagisco solo ai dati emessi (onNext)
-                        InventoryGUI.AppState current = gui.getStateSubject().getValue();
-                        if (cmd == InventoryGUI.UserCommand.START_OR_PAUSE) {
-                            if (current == InventoryGUI.AppState.IDLE || current == InventoryGUI.AppState.STOPPED) {
+                        AppState current = gui.getStateSubject().getValue();
+                        if (cmd == UserCommand.START_OR_PAUSE) {
+                            if (current == AppState.IDLE || current == AppState.STOPPED) {
                                 gui.resetTree();
-                                gui.getStateSubject().onNext(InventoryGUI.AppState.RUNNING);
+                                gui.getStateSubject().onNext(AppState.RUNNING);
                                 // Qui avvierai la sottoscrizione all'Observable di MyLib su Schedulers.io()
-                            } else if (current == InventoryGUI.AppState.RUNNING) {
-                                gui.getStateSubject().onNext(InventoryGUI.AppState.PAUSED);
-                            } else if (current == InventoryGUI.AppState.PAUSED) {
-                                gui.getStateSubject().onNext(InventoryGUI.AppState.RUNNING);
+                            } else if (current == AppState.RUNNING) {
+                                gui.getStateSubject().onNext(AppState.PAUSED);
+                            } else if (current == AppState.PAUSED) {
+                                gui.getStateSubject().onNext(AppState.RUNNING);
                             }
-                        } else if (cmd == InventoryGUI.UserCommand.STOP) {
-                            gui.getStateSubject().onNext(InventoryGUI.AppState.STOPPED);
+                        } else if (cmd == UserCommand.STOP) {
+                            gui.getStateSubject().onNext(AppState.STOPPED);
                             // Qui chiamerai disposable.dispose() per fermare il processo
                         }
                     });
