@@ -22,7 +22,8 @@ public class Main {
             // Esempio di gestione dei comandi tramite BehaviorSubject
             gui.getCommandStream()
                     .observeOn(Schedulers.computation())
-                    .subscribe(cmd -> { //OBSERVER
+                    .subscribe(//OBSERVER IMPLICITO
+                        cmd -> { //reagisco solo ai dati emessi (onNext)
                         InventoryGUI.AppState current = gui.getStateSubject().getValue();
                         if (cmd == InventoryGUI.UserCommand.START_OR_PAUSE) {
                             if (current == InventoryGUI.AppState.IDLE || current == InventoryGUI.AppState.STOPPED) {

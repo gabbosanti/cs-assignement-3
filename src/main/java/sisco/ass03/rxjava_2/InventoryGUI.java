@@ -84,8 +84,9 @@ public class InventoryGUI extends JFrame {
         startPauseButton.addActionListener(e -> commandSubject.onNext(UserCommand.START_OR_PAUSE));
         stopButton.addActionListener(e -> commandSubject.onNext(UserCommand.STOP));
 
-        // Sottoscrizione allo stato (BehaviorSubject) per aggiornare la UI automaticamente
-        stateSubject.subscribe(state -> SwingUtilities.invokeLater(() -> updateControlsForState(state)));
+        // Qui il BehaviorSubject si comporta come un Observable che spinge il nuovo state verso la GUI.
+        stateSubject.subscribe( //OBSERVER implicito
+                state -> SwingUtilities.invokeLater(() -> updateControlsForState(state)));
     }
 
     /**
