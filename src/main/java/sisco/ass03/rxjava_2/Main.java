@@ -1,17 +1,18 @@
 package sisco.ass03.rxjava_2;
 
+import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-import sisco.ass03.PDFBoxExample;
 
 import javax.swing.*;
-import java.net.URL;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class Main {
 
+
     // --- Esempio di main di prova (simula lo stream di MyLib) ---
     public static void main(String[] args) {
+
+        final Disposable[] currentScan = new Disposable[1];
 
         Path root = Path.of("").toAbsolutePath().resolve("src").resolve("main").resolve("resources");
 
@@ -30,6 +31,15 @@ public class Main {
                                 gui.resetTree();
                                 gui.getStateSubject().onNext(AppState.RUNNING);
                                 // Qui avvierai la sottoscrizione all'Observable di MyLib su Schedulers.io()
+                                // Avvio dello stream reattivo sul pool I/O
+                                currentScan[0] = MyLib.getPdfInventoryStream(root)
+                                        .subscribeOn(Schedulers.io())
+                                        .subscribe(
+                                                pdf -> gui.addPdfToTree(pdf), // onNext: aggiorna l'albero live
+                                                err -> System.err.println("Errore: " + err.getMessage()), //onError
+                                                () -> gui.getStateSubject().onNext(AppState.IDLE) // onComplete: scansione finita
+                                        );
+
                             } else if (current == AppState.RUNNING) {
                                 gui.getStateSubject().onNext(AppState.PAUSED);
                             } else if (current == AppState.PAUSED) {
@@ -38,6 +48,9 @@ public class Main {
                         } else if (cmd == UserCommand.STOP) {
                             gui.getStateSubject().onNext(AppState.STOPPED);
                             // Qui chiamerai disposable.dispose() per fermare il processo
+                            if (currentScan[0] != null && !currentScan[0].isDisposed()) {
+                                currentScan[0].dispose(); // Ferma immediatamente la scansione
+                            }
                         }
                     });
 
