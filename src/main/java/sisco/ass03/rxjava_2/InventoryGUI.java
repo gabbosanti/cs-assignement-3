@@ -1,7 +1,6 @@
 package sisco.ass03.rxjava_2;
 
 import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import javax.swing.*;
@@ -14,8 +13,7 @@ import java.util.Map;
 
 public class InventoryGUI extends JFrame {
 
-    // Stream reattivi
-    private final BehaviorSubject<AppState> stateSubject = BehaviorSubject.createDefault(AppState.IDLE);
+    // Stream reattivo dei comandi utente
     private final PublishSubject<UserCommand> commandSubject = PublishSubject.create();
 
     // Componenti Swing
@@ -62,16 +60,13 @@ public class InventoryGUI extends JFrame {
         // Collegamento bottoni -> PublishSubject
         startPauseButton.addActionListener(e -> commandSubject.onNext(UserCommand.START_OR_PAUSE));
         stopButton.addActionListener(e -> commandSubject.onNext(UserCommand.STOP));
-
-        // Qui il BehaviorSubject si comporta come un Observable che spinge il nuovo state verso la GUI.
-        stateSubject.subscribe( //OBSERVER implicito
-                state -> SwingUtilities.invokeLater(() -> updateControlsForState(state)));
     }
 
     /**
      * Aggiorna il testo e l'abilitazione dei pulsanti in base allo stato corrente.
+     * Da chiamare sull'EDT.
      */
-    private void updateControlsForState(AppState state) {
+    public void showState(AppState state) {
         switch (state) {
             case IDLE, STOPPED -> {
                 startPauseButton.setText("Start");
@@ -94,30 +89,27 @@ public class InventoryGUI extends JFrame {
     /**
      * Aggiunge dinamicamente un PDF all'albero nella posizione corretta rispetto alla directory radice.
      * Da chiamare quando l'Observable della libreria emette un nuovo PdfInfo.
+     * Da chiamare sull'EDT (observeOn): un invokeLater qui farebbe comparire PDF anche dopo lo stop.
      */
     public void addPdfToTree(PdfInfo pdf) {
-        SwingUtilities.invokeLater(() -> {
-            Path fileDir = pdf.location().toAbsolutePath().normalize().getParent();
-            DefaultMutableTreeNode parentNode = getOrCreateDirNode(fileDir);
+        Path fileDir = pdf.location().toAbsolutePath().normalize().getParent();
+        DefaultMutableTreeNode parentNode = getOrCreateDirNode(fileDir);
 
-            DefaultMutableTreeNode pdfNode = new DefaultMutableTreeNode(pdf);
-            treeModel.insertNodeInto(pdfNode, parentNode, parentNode.getChildCount());
+        DefaultMutableTreeNode pdfNode = new DefaultMutableTreeNode(pdf);
+        treeModel.insertNodeInto(pdfNode, parentNode, parentNode.getChildCount());
 
-            // Espande automaticamente il percorso per mostrare l'aggiornamento live
-            tree.expandPath(new javax.swing.tree.TreePath(parentNode.getPath()));
-        });
+        // Espande automaticamente il percorso per mostrare l'aggiornamento live
+        tree.expandPath(new javax.swing.tree.TreePath(parentNode.getPath()));
     }
 
     /**
-     * Pulisce l'albero prima di una nuova scansione.
+     * Pulisce l'albero prima di una nuova scansione. Da chiamare sull'EDT.
      */
     public void resetTree() {
-        SwingUtilities.invokeLater(() -> {
-            rootNode.removeAllChildren();
-            dirNodes.clear();
-            dirNodes.put(rootPath, rootNode);
-            treeModel.reload();
-        });
+        rootNode.removeAllChildren();
+        dirNodes.clear();
+        dirNodes.put(rootPath, rootNode);
+        treeModel.reload();
     }
 
     private DefaultMutableTreeNode getOrCreateDirNode(Path dir) {
@@ -138,10 +130,6 @@ public class InventoryGUI extends JFrame {
 
     public Observable<UserCommand> getCommandStream() {
         return commandSubject.hide();
-    }
-
-    public BehaviorSubject<AppState> getStateSubject() {
-        return stateSubject;
     }
 
 }
